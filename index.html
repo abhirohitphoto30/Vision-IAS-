@@ -7,110 +7,225 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg1:#0a0a1a;--bg2:#111128;--bg3:#1a1a35;
+  --accent:#6366f1;--accent2:#8b5cf6;--accent3:#38bdf8;
+  --green:#34d399;--amber:#fbbf24;--red:#f87171;
+  --text:#e2e8f0;--muted:#64748b;--subtle:#94a3b8;
+  --card:rgba(255,255,255,.04);--border:rgba(255,255,255,.08);
+}
+html{scroll-behavior:smooth}
 body{
-  font-family:'Segoe UI',system-ui,sans-serif;
-  background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
-  min-height:100vh;color:#e2e8f0;padding:30px 16px;
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg1);
+  min-height:100vh;color:var(--text);
+  background-image:
+    radial-gradient(ellipse at 20% 20%,rgba(99,102,241,.12) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 80%,rgba(139,92,246,.08) 0%,transparent 50%);
+  padding:32px 16px 60px;
 }
-.wrap{max-width:860px;margin:0 auto}
-.hero{text-align:center;margin-bottom:34px}
-.pill{
-  display:inline-block;background:rgba(99,102,241,.18);border:1px solid rgba(99,102,241,.4);
-  border-radius:99px;padding:4px 16px;font-size:.72rem;letter-spacing:.1em;
-  text-transform:uppercase;color:#a5b4fc;margin-bottom:12px;
-}
-.hero h1{font-size:2rem;font-weight:800;line-height:1.15}
-.hero h1 .hl{background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.hero p{color:#64748b;font-size:.84rem;margin-top:8px}
+.wrap{max-width:920px;margin:0 auto}
 
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
-@media(max-width:540px){.cards{grid-template-columns:1fr}}
-.card{
-  background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.1);
-  border-radius:14px;padding:24px 18px;text-align:center;cursor:pointer;
-  transition:border-color .2s,background .2s;display:block;
+/* ── HERO ── */
+.hero{text-align:center;margin-bottom:40px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);
+  border-radius:99px;padding:5px 18px 5px 12px;
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  color:#a5b4fc;margin-bottom:16px;
 }
-.card:hover{border-color:#818cf8;background:rgba(129,140,248,.08)}
-.card.ok{border-style:solid;border-color:#34d399;background:rgba(52,211,153,.05)}
-.card .icon{font-size:2rem;margin-bottom:8px;display:block}
-.lbl{display:inline-block;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 10px;border-radius:99px;margin-bottom:6px;}
-.lbl-t{background:rgba(99,102,241,.2);color:#c7d2fe}
-.lbl-s{background:rgba(251,191,36,.15);color:#fde68a}
-.ctitle{font-size:.92rem;font-weight:700;color:#e2e8f0}
-.csub{font-size:.72rem;color:#475569;margin-top:2px}
-.cfname{font-size:.72rem;color:#34d399;margin-top:8px;min-height:13px;font-weight:600}
+.hero-badge .dot{width:6px;height:6px;background:#6366f1;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.hero h1{font-size:2.2rem;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.hero h1 .grad{
+  background:linear-gradient(135deg,#818cf8 0%,#38bdf8 50%,#34d399 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero p{color:var(--muted);font-size:.85rem;margin-top:10px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.6}
+
+/* ── UPLOAD CARDS ── */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border:2px dashed var(--border);
+  border-radius:16px;padding:28px 20px;text-align:center;cursor:pointer;
+  transition:all .2s ease;display:block;position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(99,102,241,.06),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.card:hover{border-color:#818cf8;background:rgba(129,140,248,.07)}
+.card:hover::before{opacity:1}
+.card.ok{border-style:solid;border-color:var(--green);background:rgba(52,211,153,.04)}
+.card.ok::before{opacity:1;background:linear-gradient(135deg,rgba(52,211,153,.05),transparent)}
+.card-icon{font-size:2.4rem;margin-bottom:10px;display:block}
+.card-badge{
+  display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;padding:3px 12px;border-radius:99px;margin-bottom:8px;
+}
+.badge-t{background:rgba(99,102,241,.2);color:#c7d2fe}
+.badge-s{background:rgba(251,191,36,.15);color:#fde68a}
+.card-title{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:3px}
+.card-sub{font-size:.72rem;color:var(--muted)}
+.card-fname{font-size:.72rem;color:var(--green);margin-top:10px;min-height:14px;font-weight:600;transition:all .2s}
 input[type=file]{display:none}
 
-.actions{text-align:center;margin-bottom:18px}
-.btn{border:none;border-radius:10px;padding:13px 36px;font-size:.95rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:filter .18s,transform .12s;}
-.btn:hover:not(:disabled){filter:brightness(1.12)}
-.btn:active:not(:disabled){transform:scale(.97)}
-.btn:disabled{background:rgba(255,255,255,.06);color:#374151;cursor:not-allowed}
-.btn-main{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
-.btn-dl{background:linear-gradient(135deg,#059669,#0d9488);color:#fff;display:none;margin-top:12px}
+/* ── BUTTONS ── */
+.actions{text-align:center;margin-bottom:20px}
+.btn{
+  border:none;border-radius:12px;padding:14px 40px;
+  font-size:.95rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;
+  transition:all .18s ease;letter-spacing:.01em;
+}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.btn:active:not(:disabled){transform:translateY(0);filter:brightness(.95)}
+.btn:disabled{background:rgba(255,255,255,.06);color:rgba(255,255,255,.2);cursor:not-allowed;box-shadow:none}
+.btn-main{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(99,102,241,.3)}
+.btn-dl{
+  background:linear-gradient(135deg,#059669,#0d9488);color:#fff;
+  display:none;margin-top:14px;box-shadow:0 4px 16px rgba(5,150,105,.3);
+}
 
-.prog-box{display:none;margin-bottom:14px}
-.prog-bar{background:rgba(255,255,255,.07);border-radius:99px;height:7px;overflow:hidden;margin-bottom:7px}
-.prog-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#4f46e5,#38bdf8);transition:width .3s}
-.prog-txt{font-size:.76rem;color:#64748b;text-align:center}
+/* ── PROGRESS ── */
+.prog-box{display:none;margin-bottom:16px}
+.prog-track{background:rgba(255,255,255,.06);border-radius:99px;height:8px;overflow:hidden;margin-bottom:8px;position:relative}
+.prog-fill{
+  height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#4f46e5,#8b5cf6,#38bdf8);
+  transition:width .4s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 10px rgba(99,102,241,.5);
+}
+.prog-label{font-size:.76rem;color:var(--muted);text-align:center}
 
-.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:13px 16px;font-size:.82rem;color:#fca5a5;margin-bottom:12px;display:none;}
+/* ── ERROR ── */
+.err-box{
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);
+  border-radius:12px;padding:14px 18px;font-size:.82rem;color:#fca5a5;
+  margin-bottom:16px;display:none;line-height:1.5;
+}
 
-.out-wrap{display:none;margin-bottom:14px}
-.out-head{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);border-radius:12px 12px 0 0;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;}
-.out-title{font-size:.86rem;font-weight:700;color:#34d399}
-.out-stat{font-size:.72rem;color:#6ee7b7}
-.out-pre{background:#060b14;border:1px solid rgba(255,255,255,.06);border-top:none;border-radius:0 0 12px 12px;padding:16px;max-height:420px;overflow-y:auto;font-family:'Consolas','Courier New',monospace;font-size:.71rem;line-height:1.75;color:#94a3b8;white-space:pre-wrap;word-break:break-word;}
+/* ── STATS CHIPS ── */
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;display:none}
+.chip{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:8px 16px;font-size:.75rem;display:flex;align-items:center;gap:7px;font-weight:600;
+}
+.chip.ok{border-color:rgba(52,211,153,.3);color:var(--green)}
+.chip.warn{border-color:rgba(251,191,36,.3);color:var(--amber)}
+.chip.err{border-color:rgba(248,113,113,.3);color:var(--red)}
+.chip.info{border-color:rgba(99,102,241,.3);color:#a5b4fc}
 
-.logs{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:9px 13px;max-height:130px;overflow-y:auto;font-family:monospace;font-size:.7rem;color:#374151;margin-top:12px;display:none;}
-.logs div{margin-bottom:2px}
-.lo{color:#34d399}.lw{color:#fbbf24}.le{color:#f87171}
+/* ── OUTPUT ── */
+.out-wrap{display:none;margin-bottom:16px}
+.out-head{
+  background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);
+  border-radius:14px 14px 0 0;padding:12px 20px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+}
+.out-title{font-size:.88rem;font-weight:700;color:var(--green);display:flex;align-items:center;gap:7px}
+.out-stat{font-size:.72rem;color:#6ee7b7;background:rgba(52,211,153,.1);padding:3px 10px;border-radius:99px}
+.out-pre{
+  background:#04070d;border:1px solid rgba(255,255,255,.05);border-top:none;
+  border-radius:0 0 14px 14px;padding:18px;max-height:500px;overflow-y:auto;
+  font-family:'Consolas','Courier New',monospace;font-size:.72rem;line-height:1.9;
+  color:#94a3b8;white-space:pre-wrap;word-break:break-word;
+}
+.out-pre::-webkit-scrollbar{width:6px}
+.out-pre::-webkit-scrollbar-track{background:rgba(255,255,255,.03);border-radius:3px}
+.out-pre::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
 
-.guide{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px 20px;font-size:.76rem;color:#475569;line-height:1.9;margin-top:20px;}
-.guide b{color:#818cf8}
-.guide code{background:rgba(0,0,0,.45);padding:1px 6px;border-radius:4px;color:#7dd3fc;font-family:monospace;font-size:.74rem}
+/* ── LOGS ── */
+.log-wrap{margin-top:16px}
+.log-toggle{
+  background:none;border:1px solid var(--border);border-radius:8px;
+  padding:7px 16px;font-size:.73rem;color:var(--subtle);cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all .15s;width:100%;justify-content:space-between;
+}
+.log-toggle:hover{background:var(--card);color:var(--text)}
+.log-body{
+  background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.05);
+  border-top:none;border-radius:0 0 8px 8px;padding:10px 14px;
+  max-height:180px;overflow-y:auto;
+  font-family:'Consolas',monospace;font-size:.68rem;line-height:1.8;
+  color:var(--muted);display:none;
+}
+.log-body .lo{color:var(--green)}.log-body .lw{color:var(--amber)}.log-body .le{color:var(--red)}.log-body .li{color:#38bdf8}
+
+/* ── FORMAT GUIDE ── */
+.guide{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px 24px;font-size:.76rem;color:var(--muted);
+  line-height:2;margin-top:24px;
+}
+.guide h3{font-size:.82rem;font-weight:700;color:var(--subtle);margin-bottom:12px;letter-spacing:.06em;text-transform:uppercase}
+.guide code{background:rgba(0,0,0,.5);padding:1px 7px;border-radius:4px;color:#7dd3fc;font-family:'Consolas',monospace;font-size:.73rem}
+.guide .hl{color:#a5b4fc;font-weight:600}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:24px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+<!-- HERO -->
 <div class="hero">
-  <div class="pill">🎯 VisionIAS Format</div>
-  <h1>PDF Quiz <span class="hl">→ TXT</span> Converter</h1>
-  <p>Upload VisionIAS Test PDF + Solution PDF · Get perfectly formatted .txt output</p>
+  <div class="hero-badge">
+    <span class="dot"></span>
+    VisionIAS Format Converter
+  </div>
+  <h1>PDF Quiz <span class="grad">→ TXT</span> Converter</h1>
+  <p>Upload VisionIAS Test PDF + Solution PDF and get a perfectly formatted .txt output with all 100 questions, answers, and explanations — exactly as required.</p>
 </div>
 
+<!-- UPLOAD CARDS -->
 <div class="cards">
   <label class="card" id="cardT" for="inpT">
-    <span class="icon">📋</span>
-    <span class="lbl lbl-t">Test PDF</span>
-    <div class="ctitle">Question Booklet</div>
-    <div class="csub">2-column · (a)(b)(c)(d) options</div>
-    <div class="cfname" id="fnT">Click to choose file</div>
+    <span class="card-icon">📋</span>
+    <span class="card-badge badge-t">Test PDF</span>
+    <div class="card-title">Question Booklet</div>
+    <div class="card-sub">2-column layout · (a)(b)(c)(d) options</div>
+    <div class="card-fname" id="fnT">Click to upload file</div>
     <input type="file" id="inpT" accept=".pdf">
   </label>
   <label class="card" id="cardS" for="inpS">
-    <span class="icon">💡</span>
-    <span class="lbl lbl-s">Solution PDF</span>
-    <div class="ctitle">Answers &amp; Explanations</div>
-    <div class="csub">Q 1.A / Q 2.D answer format</div>
-    <div class="cfname" id="fnS">Click to choose file</div>
+    <span class="card-icon">💡</span>
+    <span class="card-badge badge-s">Solution PDF</span>
+    <div class="card-title">Answers &amp; Explanations</div>
+    <div class="card-sub">Q 1.A / Q 2.D answer format</div>
+    <div class="card-fname" id="fnS">Click to upload file</div>
     <input type="file" id="inpS" accept=".pdf">
   </label>
 </div>
 
+<!-- PROGRESS -->
 <div class="prog-box" id="progBox">
-  <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
-  <div class="prog-txt" id="progTxt">Processing…</div>
+  <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  <div class="prog-label" id="progLabel">Processing…</div>
 </div>
-<div class="err" id="errBox"></div>
 
+<!-- ERROR -->
+<div class="err-box" id="errBox"></div>
+
+<!-- ACTION BUTTONS -->
 <div class="actions">
-  <button class="btn btn-main" id="cvtBtn" disabled onclick="run()">⚙️ Convert to TXT</button>
+  <button class="btn btn-main" id="cvtBtn" disabled onclick="run()">
+    ⚙️ Convert to TXT
+  </button>
   <br>
-  <button class="btn btn-dl" id="dlBtn" onclick="dl()">⬇️ Download .txt File</button>
+  <button class="btn btn-dl" id="dlBtn" onclick="dl()">
+    ⬇️ Download .txt File
+  </button>
 </div>
 
+<!-- STATS -->
+<div class="stats" id="statsRow"></div>
+
+<!-- OUTPUT PREVIEW -->
 <div class="out-wrap" id="outWrap">
   <div class="out-head">
     <span class="out-title">✅ Conversion Complete</span>
@@ -118,474 +233,715 @@ input[type=file]{display:none}
   </div>
   <div class="out-pre" id="outPre"></div>
 </div>
-<div class="logs" id="logBox"></div>
 
+<!-- LOGS -->
+<div class="log-wrap">
+  <button class="log-toggle" id="logToggle" onclick="toggleLog()" style="display:none">
+    <span>🔍 Processing Logs</span>
+    <span id="logArrow">▾</span>
+  </button>
+  <div class="log-body" id="logBody"></div>
+</div>
+
+<!-- FORMAT GUIDE -->
+<div class="divider"></div>
 <div class="guide">
-  <b>Output format:</b><br>
-  <code>Q1. Question text here</code><br>
-  <code>1. Statement one.</code><br>
-  <code>Which of the statements given above is/are correct?</code><br>
-  <code>😂</code><br>
-  <code>Option A ✅</code> ← correct answer<br>
-  <code>Option B</code> / <code>Option C</code> / <code>Option D</code><br>
-  <code>Ex: Explanation from Solution PDF…</code>
+  <h3>📄 Output Format Reference</h3>
+  <code>Q1.Question text here</code><br>
+  <code>1. Statement one</code> &nbsp;← numbered sub-items (if any)<br>
+  <code>Which of the statements given above is/are correct?</code> &nbsp;← stem<br>
+  <code>😂</code> &nbsp;← always present before options<br>
+  <code>Option A ✅</code> &nbsp;← correct answer marked<br>
+  <code>Option B</code> · <code>Option C</code> · <code>Option D</code><br>
+  <code>Ex: Explanation from solution PDF…</code><br><br>
+  <span class="hl">Match-type:</span> header row like <code>National Park | State</code> appears after question, before numbered pairs.<br>
+  <span class="hl">Statement-I/II type:</span> both statements appear as separate lines before the stem.<br>
+  <span class="hl">2-column layout:</span> left column processed completely before right column on each page.
 </div>
-</div>
+
+</div><!-- /wrap -->
 
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-let testF=null, solF=null, finalTxt='';
+let testF = null, solF = null, finalTxt = '', logOpen = false;
 
-document.getElementById('inpT').onchange=e=>{
-  testF=e.target.files[0];
-  document.getElementById('fnT').textContent=testF?'✓ '+testF.name:'Click to choose file';
-  document.getElementById('cardT').classList.toggle('ok',!!testF); chk();
+/* ── FILE INPUT HANDLERS ────────────────────────────────────── */
+document.getElementById('inpT').onchange = e => {
+  testF = e.target.files[0] || null;
+  document.getElementById('fnT').textContent = testF ? '✓ ' + testF.name : 'Click to upload file';
+  document.getElementById('cardT').classList.toggle('ok', !!testF);
+  checkReady();
 };
-document.getElementById('inpS').onchange=e=>{
-  solF=e.target.files[0];
-  document.getElementById('fnS').textContent=solF?'✓ '+solF.name:'Click to choose file';
-  document.getElementById('cardS').classList.toggle('ok',!!solF); chk();
+document.getElementById('inpS').onchange = e => {
+  solF = e.target.files[0] || null;
+  document.getElementById('fnS').textContent = solF ? '✓ ' + solF.name : 'Click to upload file';
+  document.getElementById('cardS').classList.toggle('ok', !!solF);
+  checkReady();
 };
-function chk(){document.getElementById('cvtBtn').disabled=!(testF&&solF);}
-function addLog(m,t=''){
-  const b=document.getElementById('logBox'); b.style.display='block';
-  const d=document.createElement('div'); if(t)d.className='l'+t; d.textContent=m;
-  b.appendChild(d); b.scrollTop=b.scrollHeight;
+function checkReady() {
+  document.getElementById('cvtBtn').disabled = !(testF && solF);
 }
-function prog(p,t){document.getElementById('progFill').style.width=p+'%';document.getElementById('progTxt').textContent=t;}
-function showErr(m){const e=document.getElementById('errBox');e.style.display='block';e.textContent='⚠️ '+m;}
+function toggleLog() {
+  logOpen = !logOpen;
+  document.getElementById('logBody').style.display = logOpen ? 'block' : 'none';
+  document.getElementById('logArrow').textContent = logOpen ? '▴' : '▾';
+}
+function addLog(msg, type = '') {
+  const b = document.getElementById('logBody');
+  document.getElementById('logToggle').style.display = 'flex';
+  const d = document.createElement('div');
+  if (type) d.className = 'l' + type;
+  d.textContent = msg;
+  b.appendChild(d);
+  b.scrollTop = b.scrollHeight;
+}
+function setProgress(pct, label) {
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = label;
+}
+function showErr(msg) {
+  const e = document.getElementById('errBox');
+  e.style.display = 'block';
+  e.innerHTML = '⚠️ ' + msg.replace(/\n/g, '<br>');
+}
+function showStats(total, matched, noAns, noExpl) {
+  const row = document.getElementById('statsRow');
+  row.style.display = 'flex';
+  row.innerHTML = `
+    <div class="chip info">📊 ${total} Questions Extracted</div>
+    <div class="chip ok">✅ ${matched} Fully Matched</div>
+    ${noAns > 0 ? `<div class="chip warn">⚠️ ${noAns} Missing Answer</div>` : ''}
+    ${noExpl > 0 ? `<div class="chip warn">⚠️ ${noExpl} Missing Explanation</div>` : ''}
+    ${total < 100 ? `<div class="chip err">⚡ Expected 100, got ${total}</div>` : ''}
+  `;
+}
 
-/* ═══════════════════════════════════════════════════════════════
-   PDF EXTRACTION  –  positional, handles 2-column layout
-═══════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   PDF TEXT EXTRACTION — positional, handles 2-column layout
+════════════════════════════════════════════════════════════ */
 
-async function extractPdfPages(file){
+async function extractPdfPages(file) {
   const ab = await file.arrayBuffer();
   let pdf;
-  try{
-    pdf = await pdfjsLib.getDocument({data:new Uint8Array(ab)}).promise;
-  }catch(e){
-    // Password-protected PDF
-    if(e && (e.name==='PasswordException' || (e.message&&e.message.toLowerCase().includes('password')))){
-      throw new Error(`"${file.name}" is password-protected. Please unlock the PDF first and try again.`);
+  try {
+    pdf = await pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
+  } catch (e) {
+    if (e && (e.name === 'PasswordException' || (e.message && e.message.toLowerCase().includes('password')))) {
+      throw new Error(`"${file.name}" is password-protected. Please unlock the PDF first.`);
     }
-    throw new Error(`Could not open "${file.name}": ${e.message||e}`);
+    throw new Error(`Could not open "${file.name}": ${e.message || e}`);
   }
 
   const pages = [];
   let totalItems = 0;
-  for(let p=1; p<=pdf.numPages; p++){
+  for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
-    const vp   = page.getViewport({scale:1});
-    const tc   = await page.getTextContent();
+    const vp = page.getViewport({ scale: 1 });
+    const tc = await page.getTextContent();
     const items = tc.items
       .filter(i => i.str && i.str.trim())
       .map(i => ({
-        text : i.str,
-        x    : i.transform[4],
-        y    : vp.height - i.transform[5],
-        w    : i.width
+        text: i.str,
+        x: Math.round(i.transform[4]),
+        y: Math.round(vp.height - i.transform[5]),
+        w: i.width,
+        h: i.height || 10
       }));
     totalItems += items.length;
-    pages.push({items, pageW:vp.width, pageH:vp.height, num:p});
+    pages.push({ items, pageW: vp.width, pageH: vp.height, num: p });
   }
 
-  // Scanned/image PDF: pdf loaded but no text extracted
-  if(totalItems === 0){
+  if (totalItems === 0) {
     throw new Error(
-      `"${file.name}" appears to be a scanned image PDF — no text layer found. `+
-      `This converter needs a text-based PDF. Try getting a non-scanned version of the file.`
+      `"${file.name}" appears to be a scanned image PDF — no text layer found. ` +
+      `This converter requires a text-based (selectable) PDF.`
     );
   }
-
   return pages;
 }
 
-// Group items sharing the same visual row (±5 px tolerance)
-function itemsToLines(items, yTol=5){
-  if(!items.length) return [];
-  const sorted = [...items].sort((a,b)=>a.y-b.y||a.x-b.x);
-  const rows = []; let cur = [sorted[0]];
-  for(let i=1;i<sorted.length;i++){
-    if(Math.abs(sorted[i].y - cur[0].y) <= yTol) cur.push(sorted[i]);
-    else{ rows.push(cur); cur=[sorted[i]]; }
+/* Group items into visual rows (±6px y-tolerance) */
+function itemsToLines(items, yTol = 6) {
+  if (!items.length) return [];
+  const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+  const rows = [];
+  let cur = [sorted[0]];
+  for (let i = 1; i < sorted.length; i++) {
+    if (Math.abs(sorted[i].y - cur[0].y) <= yTol) cur.push(sorted[i]);
+    else { rows.push(cur); cur = [sorted[i]]; }
   }
   rows.push(cur);
   return rows.map(r => ({
-    y    : Math.round(r[0].y),
-    x    : Math.round(r.reduce((mn,i)=>Math.min(mn,i.x),Infinity)),
-    text : r.sort((a,b)=>a.x-b.x).map(i=>i.text).join(' ').replace(/\s{2,}/g,' ').trim()
+    y: Math.round(r[0].y),
+    x: Math.round(r.reduce((mn, i) => Math.min(mn, i.x), Infinity)),
+    text: r.sort((a, b) => a.x - b.x).map(i => i.text).join(' ').replace(/\s{2,}/g, ' ').trim()
   })).filter(l => l.text.length > 0);
 }
 
-// Convert page to text, handling 2-column layout
-function pageToText(page){
+/*
+  2-Column page to text:
+  For pages with 2 columns (test Q pages), we MUST process the entire
+  left column top-to-bottom first, then the entire right column.
+  The split is at ~52% of page width.
+  A page is "2-column" when both sides have substantial content (≥5 lines each).
+*/
+function pageToText(page) {
   const midX = page.pageW * 0.52;
-  const L = page.items.filter(i=>i.x < midX);
-  const R = page.items.filter(i=>i.x >= midX);
-  const Ll = itemsToLines(L).map(l=>l.text);
-  const Rl = itemsToLines(R).map(l=>l.text);
-  // Use 2-col mode when both sides have substantial content
-  if(Ll.length >= 4 && Rl.length >= 4) return [...Ll, ...Rl].join('\n');
-  return itemsToLines(page.items).map(l=>l.text).join('\n');
+  const leftItems = page.items.filter(i => i.x < midX);
+  const rightItems = page.items.filter(i => i.x >= midX);
+  const leftLines = itemsToLines(leftItems);
+  const rightLines = itemsToLines(rightItems);
+
+  // Use 2-col mode only when both columns have enough content
+  if (leftLines.length >= 5 && rightLines.length >= 5) {
+    const lTxt = leftLines.map(l => l.text);
+    const rTxt = rightLines.map(l => l.text);
+    return [...lTxt, ...rTxt].join('\n');
+  }
+  // Single-column: sort all items by y position
+  return itemsToLines(page.items).map(l => l.text).join('\n');
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   HEADER / FOOTER REMOVAL  –  VisionIAS-specific patterns
-═══════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   HEADER/FOOTER REMOVAL — VisionIAS-specific patterns
+════════════════════════════════════════════════════════════ */
 
-const HF = [
-  // VisionIAS branding
-  /visionias/i, /vision\s*ias/i, /www\.visionias/i,
-  /©\s*vision/i, /dark[\s\u200b\u200c]*horse/i,
+const HF_PATTERNS = [
+  /visionias/i, /vision\s*ias/i, /www\.visionias/i, /©\s*vision/i,
   /general\s+studies\s*\(p\)/i, /test\s+booklet/i,
   /answers?\s*[&and]*\s*explanations?/i,
-  // Any URL watermark (e.g. https://upscpdf.com/, https://iasscore.in/, etc.)
-  /^https?:\/\//i,
-  /upscpdf\.com/i,
-  /^www\./i,
-  // Common page footer/header noise
+  /^https?:\/\//i, /upscpdf\.com/i, /^www\./i, /iasscore/i,
   /time\s+allowed/i, /maximum\s+marks/i,
   /do\s+not\s+open/i, /rough\s+work/i, /invigilator/i,
   /permitted\s+to\s+take/i, /hand\s+over/i,
   /answer\s+sheet/i, /roll\s+number/i,
   /test\s+booklet\s+series/i,
-  /^\d{1,3}\s*$/, /^[A-D]\s*$/, /^[A-D]\s*$/,
-  // Instruction block lines
-  /IMMEDIATELY\s+AFTER\s+THE\s+COMMENCEMENT/,
-  /ENCODE\s+CLEARLY/,
+  /^\d{1,3}\s*$/, /^[A-D]\s*$/,
+  /IMMEDIATELY\s+AFTER/i, /ENCODE\s+CLEARLY/i,
   /this\s+test\s+booklet\s+contains\s+\d+\s+items/i,
   /you\s+have\s+to\s+(mark|enter)/i,
   /all\s+items\s+carry\s+equal/i,
   /before\s+you\s+proceed\s+to\s+mark/i,
-  /after\s+you\s+have\s+completed/i,
+  /after\s+you\s+have\s+completed\s+filling/i,
   /sheet\s+for\s+rough/i,
-  /^\d+rd\s*of\s*the\s*allotted/i,
+  /^\d+(st|nd|rd|th)\s*of\s*the\s*allotted/i,
+  /^responses?\s*\(answers?\)/i,
+  /check\s+that\s+this\s+booklet/i,
+  /do\s+not\s+write\s+anything/i,
+  /select\s+the\s+response/i,
+  /separate\s+answer\s+sheet/i,
+  /only\s+on\s+the\s+separate/i,
+  /each\s+item\s+(is\s+)?printed\s+in/i,
 ];
-function isHF(t){ return HF.some(r => r.test(t.trim())); }
+function isHF(t) {
+  const s = t.trim();
+  return s.length === 0 || HF_PATTERNS.some(r => r.test(s));
+}
 
-/* ═══════════════════════════════════════════════════════════════
+/* ════════════════════════════════════════════════════════════
    BODY PARSER
-   Splits body lines into: mainQ, subItems[], subStem
-═══════════════════════════════════════════════════════════════ */
+   Splits lines into: mainQ, subItems[], subStem, matchHeader
+   Handles:
+   - Numbered sub-items: "1. text", "2. text"
+   - Statement-I/II type: "Statement-I: text"
+   - Match-the-pair header: "Column A | Column B" (no leading number)
+   - Match-the-pair rows: "1. Item A | Item B"
+   - Continuation lines (appended to previous item)
+════════════════════════════════════════════════════════════ */
 
-const STEM_RE = /^(which\s+of\s+the|how\s+many\s+of\s+the|how\s+many\s+are|how\s+many\s+among|select\s+the\s+correct|choose\s+the\s+correct|in\s+how\s+many|arrange\s+the)/i;
+// Standard stem triggers — lines that START with these are always a stem
+const STEM_RE = /^(which\s+of\s+the|how\s+many\s+of\s+the|how\s+many\s+are|how\s+many\s+among|how\s+many\s+provisions|how\s+many\s+of\s+above|select\s+the\s+correct|choose\s+the\s+correct|in\s+how\s+many|arrange\s+the\s+following|what\s+is\s+the\s+correct|which\s+one\s+of\s+the)/i;
+
+// Numbered sub-item: "1. text" up to "15. text"
 const SUBITEM_RE = /^(\d{1,2})\.\s+(.+)$/;
 
-function parseBody(rawLines){
-  let mainParts=[], subItems=[], subStem='';
-  let state='main', curItem='';
+// Match-type header: has | but NO leading digit-dot pattern
+const MATCH_HEADER_RE = /^[^0-9\(].+\|.+$/;
 
-  function flushItem(){ if(curItem.trim()) subItems.push(curItem.trim()); curItem=''; }
+// Match-type row with number: "1. Something | Something"
+const MATCH_ROW_RE = /^(\d{1,2})\.\s+.+\|.+$/;
 
-  for(const raw of rawLines){
-    const line = raw.trim(); if(!line) continue;
-    const isStem = STEM_RE.test(line);
-    const sm = line.match(SUBITEM_RE);
-    const isSubItem = sm && parseInt(sm[1])>=1 && parseInt(sm[1])<=15;
+// Statement-I/II assertion-reason
+const STMT1_RE = /^statement[- ]i\s*:/i;
+const STMT2_RE = /^statement[- ]ii\s*:/i;
 
-    if(state==='main'){
-      if(isSubItem){ state='items'; curItem=line; }
-      else if(isStem){ subStem=line; state='stem'; }
-      else mainParts.push(line);
-    } else if(state==='items'){
-      if(isSubItem){ flushItem(); curItem=line; }
-      else if(isStem){ flushItem(); subStem=line; state='stem'; }
-      else curItem += ' ' + line;
-    } else { // stem
+/*
+  Stem detection for use INSIDE items state only.
+  More permissive than STEM_RE — also catches:
+  1. Standard STEM_RE triggers
+  2. Lines ending with "?" (sub-items are always statements, never questions)
+  3. Lines containing "how many" anywhere (covers "The provisions...how many...?")
+  4. Lines starting with "The" followed by subject + "how many"
+*/
+function isItemStem(line) {
+  if (STEM_RE.test(line)) return true;
+  // Any line ending with "?" is a closing question, not a sub-statement
+  if (/\?\s*$/.test(line)) return true;
+  // "...how many of the above..." mid-sentence stems
+  if (/\bhow\s+many\b/i.test(line)) return true;
+  // "Select the correct answer using the code given below"
+  if (/select\s+the\s+correct\s+answer/i.test(line)) return true;
+  return false;
+}
+
+function parseBody(rawLines) {
+  let mainParts = [], subItems = [], subStem = '', matchHeader = '';
+  let state = 'main', curItem = '';
+
+  function flushItem() {
+    const t = curItem.trim();
+    if (t) subItems.push(t);
+    curItem = '';
+  }
+
+  for (const raw of rawLines) {
+    const line = raw.trim();
+    if (!line) continue;
+
+    const isMatchHeader = MATCH_HEADER_RE.test(line) && !SUBITEM_RE.test(line);
+    const isMatchRow    = MATCH_ROW_RE.test(line);
+    const sm            = line.match(SUBITEM_RE);
+    const isSubItem     = !isMatchRow && sm && parseInt(sm[1]) >= 1 && parseInt(sm[1]) <= 15;
+    const isStmt1       = STMT1_RE.test(line);
+    const isStmt2       = STMT2_RE.test(line);
+
+    if (state === 'main') {
+      /*
+        In main state: NEVER go to stem state directly.
+        Direct questions ("Which of the following...") must stay in mainQ.
+        Only transition to items state when we see a numbered item, match header,
+        or Statement-I. Everything else builds mainQ.
+      */
+      if (isMatchHeader && subItems.length === 0 && !matchHeader) {
+        matchHeader = line;
+        state = 'items';
+      } else if (isSubItem || isMatchRow || isStmt1) {
+        state = 'items';
+        curItem = line;
+      } else {
+        mainParts.push(line);
+      }
+
+    } else if (state === 'items') {
+      /*
+        In items state: use extended stem detection.
+        This catches:
+        - Standard "Which of the / How many of the" starts
+        - Non-standard stems ending with "?" (Q64, Q72, Q92 type)
+        - Embedded "how many" questions
+      */
+      if (isItemStem(line)) {
+        flushItem(); subStem = line; state = 'stem';
+      } else if (isMatchHeader && !matchHeader) {
+        flushItem(); matchHeader = line;
+      } else if (isSubItem || isMatchRow || isStmt1 || isStmt2) {
+        flushItem(); curItem = line;
+      } else {
+        // Continuation line: append to current sub-item
+        curItem += ' ' + line;
+      }
+
+    } else {
+      // stem state: append continuation lines (multi-line stems)
       subStem += ' ' + line;
     }
   }
   flushItem();
 
-  const mainQ = mainParts.join(' ').replace(/\s{2,}/g,' ').trim();
-  let stem = subStem.replace(/\s{2,}/g,' ').trim();
+  let mainQ = mainParts.join(' ').replace(/\s{2,}/g, ' ').trim();
+  let stem  = subStem.replace(/\s{2,}/g, ' ').trim();
 
-  // Special rule: "How many…" question + "Select the correct answer…" sub-stem
-  // → replace with "How many of the above are correct?"
-  if(/how\s+many/i.test(mainQ) && subItems.length>0 && /select\s+the\s+correct\s+answer/i.test(stem)){
+  /*
+    Safety: if mainQ is empty but subItems exist (question started directly
+    with numbered items), the stem already holds the closing question.
+    This is valid — buildOutput handles empty mainQ gracefully.
+  */
+
+  // Normalize: "How many…" mainQ + "Select the correct answer…" sub-stem
+  // → replace with clean "How many of the above are correct?"
+  if (/how\s+many/i.test(mainQ) && subItems.length > 0 && /select\s+the\s+correct\s+answer/i.test(stem)) {
     stem = 'How many of the above are correct?';
   }
-  return {mainQ, subItems, subStem:stem};
+
+  return { mainQ, subItems, subStem: stem, matchHeader };
 }
 
-/* ═══════════════════════════════════════════════════════════════
+/* ════════════════════════════════════════════════════════════
    TEST PDF PARSER
-   Strategy: anchor on every "(a) ..." option line, then scan
-   BACKWARDS to find the owning Q number.
-   • Stop backward scan on hitting a previous option "(b/c/d)…"
-   • Among all \d+. matches found going backwards, take the
-     LAST one (= earliest in text = the actual Q start line)
-   This completely avoids confusion with instruction-page numbers.
-═══════════════════════════════════════════════════════════════ */
+   Strategy: Anchor on every "(a)…" option line, scan BACKWARDS
+   to find the owning question number. Among all "N." matches
+   going backwards, take the LAST one (earliest in text = real Q start).
+════════════════════════════════════════════════════════════ */
 
 const OPT_RE  = /^\(([a-d])\)\s+(.+)$/i;
 const QNUM_RE = /^(\d{1,3})\.\s+(.+)$/;
 
-function parseTestPdf(pages){
+function parseTestPdf(pages) {
   const qMap = {};
-
-  // Collect all lines, but SKIP pages that have no real options (cover/instruction pages)
   const allLines = [];
-  for(const page of pages){
+
+  for (const page of pages) {
     const txt = pageToText(page);
-    // A question page must have at least one "(a)" or "(b)" option
-    if(!/\(\s*[abcd]\s*\)/i.test(txt)) continue;
-    const ls = txt.split('\n').map(l=>l.trim()).filter(l=>l && !isHF(l));
+    // Skip pages with no option markers (cover, instructions)
+    if (!/\(\s*[abcd]\s*\)/i.test(txt)) continue;
+    const ls = txt.split('\n')
+      .map(l => l.trim())
+      .filter(l => l && !isHF(l));
     allLines.push(...ls);
   }
 
-  addLog(`  Total lines after HF removal: ${allLines.length}`);
+  addLog(`  Total lines after HF removal: ${allLines.length}`, 'i');
 
-  // Find every index where "(a) …" appears (these are Q option starts)
+  // Find all "(a) …" anchor positions
   const aIdxs = [];
-  for(let i=0;i<allLines.length;i++){
+  for (let i = 0; i < allLines.length; i++) {
     const m = allLines[i].match(OPT_RE);
-    if(m && m[1].toLowerCase()==='a') aIdxs.push(i);
+    if (m && m[1].toLowerCase() === 'a') aIdxs.push(i);
   }
-  addLog(`  "(a)" option anchors found: ${aIdxs.length}`,'o');
+  addLog(`  "(a)" anchors found: ${aIdxs.length}`, 'o');
 
-  for(let ai=0; ai<aIdxs.length; ai++){
+  for (let ai = 0; ai < aIdxs.length; ai++) {
     const aIdx = aIdxs[ai];
 
-    /* ── 1. Backward scan from just before "(a)" ─────────── */
-    const candidates = []; // [{n, idx, text}] collected in backward order
-    for(let j=aIdx-1; j>=Math.max(0,aIdx-50); j--){
+    /* ── 1. Scan BACKWARDS from just before "(a)" to find Q number ── */
+    const candidates = [];
+    for (let j = aIdx - 1; j >= Math.max(0, aIdx - 80); j--) {
       const line = allLines[j];
-      // Stop if we hit any option line from the PREVIOUS question
-      if(OPT_RE.test(line)) break;
+      /*
+        Stop condition: only stop on (b)(c)(d) option lines — these clearly mark
+        the end of the previous question's options block.
+        Do NOT stop on (a) alone — "(a)" can appear mid-sentence in statement text
+        (e.g. "subject to (a) certain conditions and (b) parliamentary approval").
+      */
+      const om = line.match(OPT_RE);
+      if (om && om[1].toLowerCase() !== 'a') break;
       const m = line.match(QNUM_RE);
-      if(m){
+      if (m) {
         const n = parseInt(m[1]);
-        if(n>=1 && n<=100) candidates.push({n, idx:j, text:m[2].trim()});
+        if (n >= 1 && n <= 100) candidates.push({ n, idx: j, text: m[2].trim() });
       }
     }
-    if(!candidates.length) continue;
+    if (!candidates.length) continue;
 
-    // The LAST candidate (deepest in backward = earliest in text) is the Q start
-    const {n:qNum, idx:qLineIdx, text:qFirstLine} = candidates[candidates.length-1];
+    // Take the LAST candidate (earliest in document = actual Q start)
+    const { n: qNum, idx: qLineIdx, text: qFirstLine } = candidates[candidates.length - 1];
 
-    /* ── 2. Body lines: between Q start and "(a)" ─────────── */
+    /* ── 2. Collect body lines between Q start and "(a)" ── */
     const bodyLines = [qFirstLine];
-    for(let j=qLineIdx+1; j<aIdx; j++){
+    for (let j = qLineIdx + 1; j < aIdx; j++) {
       const line = allLines[j];
-      if(OPT_RE.test(line)) break; // safety
+      // Safety: stop on (b)(c)(d) options only — (a) can appear in statement text
+      const bm = line.match(OPT_RE);
+      if (bm && bm[1].toLowerCase() !== 'a') break;
       bodyLines.push(line);
     }
 
-    /* ── 3. Options: "(a)" through "(d)", joining continuations ─ */
+    /* ── 3. Collect options "(a)" through "(d)" with continuation ── */
     const options = [];
     let curOpt = null;
-    const nextAIdx = ai+1 < aIdxs.length ? aIdxs[ai+1] : allLines.length;
-    const scanEnd   = Math.min(nextAIdx, aIdx+30);
+    const nextAIdx = ai + 1 < aIdxs.length ? aIdxs[ai + 1] : allLines.length;
+    const scanEnd = Math.min(nextAIdx, aIdx + 40);
 
-    for(let j=aIdx; j<scanEnd; j++){
+    for (let j = aIdx; j < scanEnd; j++) {
       const m = allLines[j].match(OPT_RE);
-      if(m){
-        if(curOpt) options.push(curOpt);
-        curOpt = {letter:m[1].toLowerCase(), text:m[2].trim()};
-        if(m[1].toLowerCase()==='d'){ options.push(curOpt); curOpt=null; break; }
-      } else if(curOpt){
-        // Continuation, but stop if it looks like a fresh Q start
-        if(QNUM_RE.test(allLines[j]) && options.length<3) break;
+      if (m) {
+        if (curOpt) options.push(curOpt);
+        curOpt = { letter: m[1].toLowerCase(), text: m[2].trim() };
+        if (m[1].toLowerCase() === 'd') {
+          options.push(curOpt);
+          curOpt = null;
+          break;
+        }
+      } else if (curOpt) {
+        // Stop continuation on a new question number start
+        if (QNUM_RE.test(allLines[j]) && options.length < 3) break;
+        // Stop on next "(a)" anchor
+        if (j !== aIdx && aIdxs.includes(j)) break;
         curOpt.text += ' ' + allLines[j];
       }
     }
-    if(curOpt && !options.find(o=>o.letter===curOpt.letter)) options.push(curOpt);
+    if (curOpt && !options.find(o => o.letter === curOpt.letter)) options.push(curOpt);
 
-    /* ── 4. Store (keep whichever has more options if duplicate) ─ */
-    if(options.length >= 2){
+    /* ── 4. Store question (keep entry with most options on duplicate) ── */
+    if (options.length >= 2) {
       const parsed = parseBody(bodyLines);
-      if(!qMap[qNum] || options.length > qMap[qNum].options.length)
-        qMap[qNum] = {parsed, options};
+      if (!qMap[qNum] || options.length > qMap[qNum].options.length) {
+        qMap[qNum] = { parsed, options };
+      }
     }
   }
 
+  addLog(`  Questions parsed: ${Object.keys(qMap).length}`, 'o');
   return qMap;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   SOLUTION PDF PARSER  –  "Q 1.A" answer format
-═══════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   SOLUTION PDF PARSER — "Q 1.A" answer format
+════════════════════════════════════════════════════════════ */
 
-async function parseSolPdf(pages){
-  const answers={}, explanations={};
+async function parseSolPdf(pages) {
+  const answers = {}, explanations = {};
 
-  // Solution PDF is single-column; just sort all items by y
-  const allLines=[];
-  for(const page of pages){
-    const ls = itemsToLines(page.items).filter(l=>!isHF(l.text)).map(l=>l.text);
+  // Solution PDF is single-column — process all items sorted by y
+  const allLines = [];
+  for (const page of pages) {
+    const ls = itemsToLines(page.items)
+      .filter(l => !isHF(l.text))
+      .map(l => l.text);
     allLines.push(...ls);
   }
   const fullText = allLines.join('\n');
 
-  // Match "Q 1.A" blocks – line that is ONLY "Q n.X" (with optional spaces)
+  // Primary: match standalone "Q n.X" lines
   const markerRe = /^Q\s*(\d{1,3})\s*\.\s*([A-D])\s*$/gm;
-  const blocks=[];
+  const blocks = [];
   let m;
-  while((m=markerRe.exec(fullText))!==null)
-    blocks.push({num:parseInt(m[1]), letter:m[2].toLowerCase(), start:m.index, end:m.index+m[0].length});
+  while ((m = markerRe.exec(fullText)) !== null) {
+    blocks.push({ num: parseInt(m[1]), letter: m[2].toLowerCase(), start: m.index, end: m.index + m[0].length });
+  }
 
   // Fallback: inline "Q n.X" within a line
-  if(blocks.length < 5){
+  if (blocks.length < 5) {
+    addLog('  Trying inline answer pattern…', 'w');
     const inlineRe = /\bQ\s*(\d{1,3})\s*\.\s*([A-D])\b/g;
-    while((m=inlineRe.exec(fullText))!==null){
-      const n=parseInt(m[1]);
-      if(n>=1&&n<=100 && !blocks.find(b=>b.num===n))
-        blocks.push({num:n, letter:m[2].toLowerCase(), start:m.index, end:m.index+m[0].length});
+    while ((m = inlineRe.exec(fullText)) !== null) {
+      const n = parseInt(m[1]);
+      if (n >= 1 && n <= 100 && !blocks.find(b => b.num === n))
+        blocks.push({ num: n, letter: m[2].toLowerCase(), start: m.index, end: m.index + m[0].length });
     }
-    blocks.sort((a,b)=>a.start-b.start);
+    blocks.sort((a, b) => a.start - b.start);
   }
 
-  addLog(`  Answer blocks: ${blocks.length}`,'o');
-  for(const b of blocks) answers[b.num]=b.letter;
+  addLog(`  Answer blocks found: ${blocks.length}`, blocks.length >= 90 ? 'o' : 'w');
 
-  // Explanation = text between current block end and next block start
-  for(let i=0;i<blocks.length;i++){
-    const {num,end}=blocks[i];
-    const nextPos = i+1<blocks.length ? blocks[i+1].start : fullText.length;
+  for (const b of blocks) answers[b.num] = b.letter;
+
+  // Extract explanation = text between current block end and next block start
+  for (let i = 0; i < blocks.length; i++) {
+    const { num, end } = blocks[i];
+    const nextPos = i + 1 < blocks.length ? blocks[i + 1].start : fullText.length;
     const raw = fullText.slice(end, nextPos);
-    const cl  = cleanExpl(raw);
-    if(cl.length>10) explanations[num]=cl;
+    const cl = cleanExplanation(raw);
+    if (cl.length > 10) explanations[num] = cl;
   }
-  addLog(`  Explanations: ${Object.keys(explanations).length}`,'o');
-  return {answers, explanations};
+
+  addLog(`  Explanations extracted: ${Object.keys(explanations).length}`, 'o');
+  return { answers, explanations };
 }
 
-function cleanExpl(raw){
+/*
+  Explanation cleaner:
+  - Remove "Hence option (x) is correct/incorrect" phrases
+  - Remove "Therefore option…", "Hence statement N is…"
+  - Remove bullet characters: • o ● ○ ▪ ◆ → etc.
+  - Collapse whitespace and trailing punctuation artifacts
+*/
+function cleanExplanation(raw) {
   let t = raw;
-  t = t.replace(/Hence[,\s]+option\s*\([a-d]\)\s*is\s*the\s*correct\s*answer\.?[^\n]*/gi,'');
-  t = t.replace(/Hence\s+option\s*\([a-d]\)[^.]*\.\s*/gi,'');
-  t = t.replace(/Therefore[,\s]+option\s*\([a-d]\)[^.]*\.\s*/gi,'');
-  t = t.replace(/Hence\s+the\s+correct\s+answer[^.]*\.\s*/gi,'');
-  t = t.replace(/Hence\s+statement\s+\d+\s+is\s+(correct|not\s+correct)\.\s*/gi,'');
-  t = t.replace(/Hence\s+the\s+statement\s+\d+\s+is[^.]*\.\s*/gi,'');
-  t = t.replace(/^(Source|Note|Reference)\s*:[^\n]*/gmi,'');
-  t = t.replace(/[●○•▪◆▸▹→]/g,'');
-  t = t.replace(/^\s*o\s+/gm,' ');
-  t = t.replace(/^Q\s*\d{1,3}\s*\.\s*[A-D]\s*$/gm,'');
-  const lines = t.split('\n').map(l=>l.trim()).filter(l=>l.length>3 && !isHF(l));
-  return lines.join(' ').replace(/\s{2,}/g,' ').replace(/\.\s*\./g,'.').trim();
+  // Remove answer-reference phrases
+  t = t.replace(/Hence[,\s]+option\s*\([a-d]\)\s*is\s*(the\s+)?correct\s*(answer)?\.?[^\n]*/gi, '');
+  t = t.replace(/Hence\s+option\s*\(?[a-d]\)?\s*is[^.\n]*\.\s*/gi, '');
+  t = t.replace(/Hence\s+option\s*\d[^.]*\.\s*/gi, '');
+  t = t.replace(/Therefore[,\s]+option\s*\(?[a-d]\)?[^.]*\.\s*/gi, '');
+  t = t.replace(/Hence\s+the\s+correct\s+(answer|option)[^.]*\.\s*/gi, '');
+  t = t.replace(/Hence\s+statement\s+\d+\s+is\s+(correct|not\s+correct)\.\s*/gi, '');
+  t = t.replace(/Hence\s+(the\s+)?statement\s+\d+\s+is[^.]*\.\s*/gi, '');
+  t = t.replace(/Hence\s+option\s+\d+\s+is\s+(correct|not\s+correct)\.\s*/gi, '');
+  t = t.replace(/^(Source|Note|Reference)\s*:[^\n]*/gmi, '');
+  // Remove bullet chars and line-start "o " bullets
+  t = t.replace(/[●○•▪◆▸▹→‣]/g, '');
+  t = t.replace(/^\s*o\s+/gm, ' ');
+  // Remove standalone Q answer lines if any leaked through
+  t = t.replace(/^Q\s*\d{1,3}\s*\.\s*[A-D]\s*$/gm, '');
+  // Remove page numbers and branding lines
+  const lines = t.split('\n')
+    .map(l => l.trim())
+    .filter(l => l.length > 3 && !isHF(l));
+  // Join and normalize
+  return lines.join(' ').replace(/\s{2,}/g, ' ').replace(/\.\s*\./g, '.').trim();
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   OUTPUT BUILDER  –  produces REQUIRED.txt format exactly
-═══════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   OUTPUT BUILDER — produces exact .txt format
+   
+   Format per question:
+   Q{n}.{mainQ}
+   {matchHeader}          ← only for match-type questions
+   {subItems...}          ← numbered or Statement-I/II lines
+   {subStem}              ← "which of…" / "how many…" line
+   😂
+   {option a text}        ← no (a)/(b)/(c)/(d) prefix
+   {option b text}
+   {option c text}
+   {option d text} ✅     ← correct answer marked
+   Ex: {explanation}
+                          ← one blank line between questions
+════════════════════════════════════════════════════════════ */
 
-function buildOutput(qMap, answers, explanations){
-  const nums = Object.keys(qMap).map(Number).sort((a,b)=>a-b);
-  const lines=[];
-  let matched=0, noAns=0, noExpl=0;
+function buildOutput(qMap, answers, explanations) {
+  const nums = Object.keys(qMap).map(Number).sort((a, b) => a - b);
+  const lines = [];
+  let matched = 0, noAns = 0, noExpl = 0;
 
-  for(const num of nums){
-    const {parsed, options} = qMap[num];
-    const {mainQ, subItems, subStem} = parsed;
+  for (const num of nums) {
+    const { parsed, options } = qMap[num];
+    const { mainQ, subItems, subStem, matchHeader } = parsed;
     const ansLetter = answers[num];
-    const expl      = explanations[num]||'';
+    const expl = explanations[num] || '';
 
-    if(!ansLetter) noAns++;
-    if(!expl)      noExpl++;
-    if(ansLetter&&expl) matched++;
+    if (!ansLetter) noAns++;
+    if (!expl) noExpl++;
+    if (ansLetter && expl) matched++;
 
-    // Q number + main question text
-    lines.push(`Q${num}. ${mainQ}`);
+    /*
+      Output question line:
+      - Normal: Q{n}.{mainQ}  then sub-items  then subStem
+      - Edge case (mainQ empty): Q{n}.{subStem} with no subStem below
+        This shouldn't occur after parseBody fixes but handles legacy edge cases.
+    */
+    if (mainQ) {
+      lines.push(`Q${num}.${mainQ}`);
+      if (matchHeader) lines.push(matchHeader);
+      for (const item of subItems) lines.push(item);
+      if (subStem) lines.push(subStem);
+    } else if (subStem) {
+      // Fallback: question text ended up in subStem
+      lines.push(`Q${num}.${subStem}`);
+      if (matchHeader) lines.push(matchHeader);
+      for (const item of subItems) lines.push(item);
+    } else {
+      lines.push(`Q${num}.`);
+    }
 
-    // Sub-statements (1. 2. 3. …)
-    for(const item of subItems) lines.push(item);
-
-    // Sub-stem (if any)
-    if(subStem) lines.push(subStem);
-
-    // 😂 separator (always, before options)
+    // 😂 separator (always present before options)
     lines.push('😂');
 
-    // Options (strip (a)/(b)/(c)/(d) prefix; mark correct with ✅)
-    for(const lt of['a','b','c','d']){
-      const opt = options.find(o=>o.letter===lt);
-      if(!opt) continue;
-      const txt  = opt.text.replace(/\s{2,}/g,' ').trim();
-      const mark = (ansLetter && opt.letter===ansLetter) ? ' ✅' : '';
-      lines.push(txt+mark);
+    // Options — strip leading "(a)/(b)/(c)/(d)", clean up, mark correct
+    for (const lt of ['a', 'b', 'c', 'd']) {
+      const opt = options.find(o => o.letter === lt);
+      if (!opt) continue;
+      const txt = opt.text
+        .replace(/\s{2,}/g, ' ')
+        .replace(/^\s*\(([a-d])\)\s*/i, '')  // remove any residual (a) prefix
+        .trim();
+      const mark = (ansLetter && opt.letter === ansLetter) ? ' ✅' : '';
+      lines.push(txt + mark);
     }
 
-    lines.push(expl ? `Ex: ${expl}` : `Ex: [Explanation not found for Q${num}]`);
+    // Explanation
+    lines.push(expl ? `Ex: ${expl}` : `Ex: [Explanation not extracted for Q${num}]`);
+
+    // Blank line between questions
     lines.push('');
   }
 
-  return {text:lines.join('\n'), total:nums.length, matched, noAns, noExpl};
+  return { text: lines.join('\n'), total: nums.length, matched, noAns, noExpl };
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   MAIN
-═══════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   MAIN — orchestrates the full pipeline
+════════════════════════════════════════════════════════════ */
 
-async function run(){
-  const btn=document.getElementById('cvtBtn');
-  btn.disabled=true;
-  document.getElementById('errBox').style.display='none';
-  document.getElementById('outWrap').style.display='none';
-  document.getElementById('dlBtn').style.display='none';
-  document.getElementById('progBox').style.display='block';
-  document.getElementById('logBox').innerHTML='';
-  finalTxt='';
+async function run() {
+  // Reset UI
+  const btn = document.getElementById('cvtBtn');
+  btn.disabled = true;
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('outWrap').style.display = 'none';
+  document.getElementById('dlBtn').style.display = 'none';
+  document.getElementById('statsRow').style.display = 'none';
+  document.getElementById('progBox').style.display = 'block';
+  document.getElementById('logBody').innerHTML = '';
+  document.getElementById('logToggle').style.display = 'none';
+  finalTxt = '';
 
-  try{
-    prog(5,'Extracting Test PDF…');
-    addLog('Extracting Test PDF…');
+  try {
+    /* ── STEP 1: Extract Test PDF ── */
+    setProgress(5, 'Extracting Test PDF…');
+    addLog('📋 Extracting Test PDF…');
     const testPages = await extractPdfPages(testF);
-    addLog(`  ${testPages.length} pages total`,'o');
+    addLog(`  ${testPages.length} pages found`, 'o');
 
-    prog(22,'Parsing questions (anchor-on-option method)…');
-    addLog('Parsing questions…');
+    /* ── STEP 2: Parse questions from Test PDF ── */
+    setProgress(22, 'Parsing questions (anchor-on-option method)…');
+    addLog('🔍 Parsing questions from Test PDF…');
     const qMap = parseTestPdf(testPages);
     const qCount = Object.keys(qMap).length;
-    addLog(`  Questions found: ${qCount}`, qCount>0?'o':'e');
-    if(qCount===0) throw new Error('No questions found. Make sure the TEST PDF has (a)(b)(c)(d) style options.');
+    addLog(`  Questions extracted: ${qCount}`, qCount >= 95 ? 'o' : 'w');
 
-    prog(46,'Extracting Solution PDF…');
-    addLog('Extracting Solution PDF…');
+    if (qCount === 0) {
+      throw new Error(
+        'No questions found in Test PDF.\n' +
+        'Make sure the PDF has text-based (a)(b)(c)(d) options and is not scanned.'
+      );
+    }
+    if (qCount < 90) {
+      addLog(`  WARNING: Only ${qCount} questions found (expected 100). Some may be on merged/complex pages.`, 'w');
+    }
+
+    /* ── STEP 3: Extract Solution PDF ── */
+    setProgress(46, 'Extracting Solution PDF…');
+    addLog('💡 Extracting Solution PDF…');
     const solPages = await extractPdfPages(solF);
-    addLog(`  ${solPages.length} pages`,'o');
+    addLog(`  ${solPages.length} pages found`, 'o');
 
-    prog(65,'Parsing "Q n.X" answers…');
-    addLog('Parsing VisionIAS answer format…');
-    const {answers, explanations} = await parseSolPdf(solPages);
-    if(Object.keys(answers).length===0)
-      throw new Error('No answers found. Make sure the SOLUTION PDF has "Q 1.A" style answer headers.');
+    /* ── STEP 4: Parse answers and explanations ── */
+    setProgress(68, 'Parsing "Q n.X" answers and explanations…');
+    addLog('🔗 Parsing VisionIAS answer format (Q 1.A …)…');
+    const { answers, explanations } = await parseSolPdf(solPages);
 
-    prog(88,'Building output…');
-    const {text,total,matched,noAns,noExpl} = buildOutput(qMap,answers,explanations);
+    if (Object.keys(answers).length === 0) {
+      throw new Error(
+        'No answers found in Solution PDF.\n' +
+        'Make sure the solution PDF has "Q 1.A" style answer headers (e.g. "Q 1.B", "Q 2.C").'
+      );
+    }
+
+    /* ── STEP 5: Build output ── */
+    setProgress(88, 'Building .txt output…');
+    addLog('🛠️ Assembling output in required format…');
+    const { text, total, matched, noAns, noExpl } = buildOutput(qMap, answers, explanations);
     finalTxt = text;
 
-    prog(100,'Done!');
-    addLog(`✓ ${total} Qs | ${matched} fully matched | ${noAns} missing ans | ${noExpl} missing expl`,'o');
+    setProgress(100, `Done! ${total} questions · ${matched} matched`);
+    addLog(`✓ ${total} questions | ${matched} fully matched | ${noAns} missing answer | ${noExpl} missing explanation`, 'o');
 
-    document.getElementById('outWrap').style.display='block';
-    document.getElementById('outStat').textContent=
+    /* ── STEP 6: Show output ── */
+    showStats(total, matched, noAns, noExpl);
+
+    document.getElementById('outWrap').style.display = 'block';
+    document.getElementById('outStat').textContent =
       `${total} questions · ${matched} matched · ${noAns} no answer · ${noExpl} no explanation`;
-    document.getElementById('outPre').textContent=
-      finalTxt.slice(0,6000)+(finalTxt.length>6000?'\n\n…[preview clipped, full file downloads]':'');
-    document.getElementById('dlBtn').style.display='inline-flex';
+    // Preview: show first ~8000 chars with note if clipped
+    const preview = finalTxt.length > 8000
+      ? finalTxt.slice(0, 8000) + '\n\n…[preview clipped — full content in downloaded file]'
+      : finalTxt;
+    document.getElementById('outPre').textContent = preview;
+    document.getElementById('dlBtn').style.display = 'inline-flex';
 
-  }catch(err){
-    showErr(err.message||String(err));
-    addLog('ERROR: '+(err.message||err),'e');
-    prog(0,'Failed');
+  } catch (err) {
+    showErr(err.message || String(err));
+    addLog('ERROR: ' + (err.message || err), 'e');
+    setProgress(0, 'Processing failed');
   }
-  btn.disabled=!(testF&&solF);
+
+  btn.disabled = !(testF && solF);
 }
 
-function dl(){
-  if(!finalTxt) return;
-  const b = new Blob([finalTxt],{type:'text/plain;charset=utf-8'});
-  const u = URL.createObjectURL(b);
+/* ── DOWNLOAD ── */
+function dl() {
+  if (!finalTxt) return;
+  const blob = new Blob([finalTxt], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href=u;
-  a.download=(testF?testF.name.replace(/\.pdf$/i,''):'VISIONIAS_OUTPUT')+'_CONVERTED.txt';
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a); URL.revokeObjectURL(u);
+  a.href = url;
+  a.download = (testF ? testF.name.replace(/\.pdf$/i, '') : 'VISIONIAS_OUTPUT') + '_CONVERTED.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 </script>
 </body>
